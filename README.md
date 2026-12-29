@@ -83,7 +83,7 @@ curl "http://localhost:4000/products?category=tops&min=20&max=80&sort=price-asc&
 
 ## SSR and SEO
 
-The initial page fetches catalog data on the server for each URL. Filter and sort selections are represented in the query string, so a direct visit renders the selected results. The page includes a descriptive title and description, a single H1, semantic sections, Open Graph metadata, a canonical collection URL and ItemList/Product JSON-LD. Product illustrations have descriptive filenames and alternative text. Below-the-fold images load lazily.
+The initial page fetches catalog data on the server for each URL. Filter and sort selections are represented in the query string, so a direct visit renders the selected results. The page includes descriptive titles and descriptions, a single H1, semantic sections, Open Graph metadata, query-aware canonical URLs and ItemList/Product JSON-LD with absolute image URLs. Product illustrations have descriptive filenames and alternative text. Below-the-fold images load lazily.
 
 ## Dependencies
 
@@ -105,5 +105,4 @@ OpenAI Codex assisted with implementation, original SVG generation, documentatio
 - The linked Figma design could not be inspected successfully, so the visual treatment is an original interpretation.
 - Saved items and the shopping bag are stored in the browser. Checkout and account synchronization are outside the listing scope.
 - Public deployment and a live PostgreSQL service still need to be established. The local database tests use PGlite.
-- The canonical URL points to the collection root. Filtered URLs remain directly renderable and shareable.
 - For production, consider a managed image pipeline, additional integration coverage and a deployment process that runs migrations separately from application startup.

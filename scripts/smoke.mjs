@@ -14,7 +14,8 @@ async function wait(url) {
 try {
   await wait('http://127.0.0.1:4100/health');
   const html = await (await wait('http://127.0.0.1:3100')).text();
-  for(const text of ['The Everyday Edit','Essential Crew Tee','application/ld+json','Shop all products']) assert.ok(html.includes(text),text);
+  for(const text of ['The Everyday Edit','Essential Crew Tee','application/ld+json','Shop all products','http://127.0.0.1:3100/images/']) assert.ok(html.includes(text),text);
+  assert.ok(!html.includes('NEXT_HTTP_ERROR_FALLBACK'), 'Unexpected render error');
   const filtered = await (await fetch('http://127.0.0.1:3100/api/products?category=tops&sort=price-asc&limit=2')).json();
   assert.equal(filtered.items.length,2);
   assert.ok(filtered.items.every(p=>p.category==='tops'));
@@ -24,5 +25,6 @@ try {
   assert.equal((await fetch('http://127.0.0.1:3100/images/essential-crew-tee.svg')).status,200);
   const page = await (await fetch('http://127.0.0.1:3100/?category=tops&page=2&limit=2')).text();
   assert.ok(page.includes('Cotton Knit Polo'));
+  assert.ok(page.includes('category=tops'), 'Filtered canonical missing');
   console.log('Production SSR, API proxy, validation and assets passed.');
 } finally { api.kill(); web.kill(); }

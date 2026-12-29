@@ -11,7 +11,7 @@ function makeQuery(obj) {
   for (const [k,v] of Object.entries(obj)) if (v && !(k==='page' && String(v)==='1') && !(k==='sort' && v==='featured')) p.set(k,String(v));
   return p.toString();
 }
-export default function Storefront({initialResult,categories,initialQuery}) {
+export default function Storefront({initialResult,categories,initialQuery,siteUrl}) {
   const [result,setResult] = useState(initialResult);
   const [query,setQuery] = useState(()=>queryObject(initialQuery));
   const [loading,setLoading] = useState(false);
@@ -112,7 +112,7 @@ export default function Storefront({initialResult,categories,initialQuery}) {
   const active = Boolean(query.category || query.min || query.max || query.q);
   const structured = result ? {'@context':'https://schema.org','@type':'ItemList',itemListElement:result.items.map((p,i)=>({
     '@type':'ListItem',position:(result.page-1)*result.limit+i+1,
-    item:{'@type':'Product',name:p.title,image:p.image,description:p.description,offers:{'@type':'Offer',price:p.price,priceCurrency:'USD'}}
+    item:{'@type':'Product',name:p.title,image:new URL(p.image,siteUrl).href,description:p.description,offers:{'@type':'Offer',price:p.price,priceCurrency:'USD'}}
   }))} : null;
   return <>
     <a className="skip" href="#collection">Skip to products</a>
@@ -182,8 +182,8 @@ export default function Storefront({initialResult,categories,initialQuery}) {
     <footer className="footer"><div className="footer-inner"><div><a className="footer-brand" href="/" onClick={e=>navigateCategory('',e)}>Form &amp; Field</a><p>Considered essentials for everyday life.</p></div>
       <div className="footer-links"><a href="#collection">Shop collection</a><button onClick={()=>setPanel('saved')}>Saved items</button><button onClick={()=>setPanel('bag')}>Shopping bag</button></div>
       <p className="copyright">© Form &amp; Field</p></div></footer>
-    <dialog ref={dialog} className="drawer" onClose={()=>setPanel('')} onClick={e=>{if(e.target===dialog.current)setPanel('');}}>
-      <div className="drawer-inner"><div className="drawer-head"><h2>{{search:'Search collection',saved:'Saved items',bag:'Shopping bag',detail:'Product details',filters:'Product filters'}[panel]}</h2><button className="icon-button" aria-label="Close panel" onClick={()=>setPanel('')}><Icon name="close"/></button></div>
+    <dialog ref={dialog} aria-labelledby="drawer-title" className="drawer" onClose={()=>setPanel('')} onClick={e=>{if(e.target===dialog.current)setPanel('');}}>
+      <div className="drawer-inner"><div className="drawer-head"><h2 id="drawer-title">{{search:'Search collection',saved:'Saved items',bag:'Shopping bag',detail:'Product details',filters:'Product filters'}[panel]}</h2><button className="icon-button" aria-label="Close panel" onClick={()=>setPanel('')}><Icon name="close"/></button></div>
       {panel==='search' && <form className="search-form" onSubmit={e=>{e.preventDefault();load({q:search.trim()});setPanel('');}}><label htmlFor="search-input">Search products</label><input id="search-input" autoFocus maxLength={100} placeholder="Try cotton or jacket" value={search} onChange={e=>setSearch(e.target.value)}/><button className="dark-button">Search</button></form>}
       {panel==='filters' && <>{filterContent()}<button className="dark-button" onClick={()=>setPanel('')}>Show products</button></>}
       {panel==='detail' && selected && <div className="detail"><div className="detail-image"><img src={selected.image} alt={selected.title+' in '+selected.color}/></div><p className="card-category">{selected.category}</p><h3>{selected.title}</h3><p>{selected.description}</p><p className="price">{money(selected.price)}</p><button className="dark-button" onClick={()=>addBag(selected)}>Add to bag</button><button className="outline-button" onClick={()=>toggleSave(selected)}>{saved.some(x=>x.id===selected.id)?'Remove from saved':'Save item'}</button></div>}
