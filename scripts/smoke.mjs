@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 const env = {...process.env,CATALOG_MODE:'sample',PORT:'4100',API_URL:'http://127.0.0.1:4100',SITE_URL:'http://127.0.0.1:3100'};
-const api = spawn(process.execPath,['backend/src/server.js'],{env,stdio:'inherit'});
+const api = spawn(process.execPath,['backend/dist/main.js'],{env,stdio:'inherit'});
 const web = spawn(process.execPath,['../node_modules/next/dist/bin/next','start','-p','3100'],{cwd:'frontend',env,stdio:'inherit'});
 async function wait(url) {
   for(let n=0;n<80;n++) {
