@@ -5,6 +5,7 @@ export const categories = [
   { id: 'accessories', name: 'Accessories' }
 ];
 
+/** @type {Array<[string,string,string,number,number|null,string,string,number]>} */
 const rows = [
   ['essential-crew-tee','Essential Crew Tee','tops',28,38,'Sand','tee',1],
   ['relaxed-oxford-shirt','Relaxed Oxford Shirt','tops',64,null,'Sky blue','shirt',2],

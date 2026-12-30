@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id       String    @id
+  name     String    @unique
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id            String         @id
+  title         String
+  categoryId    String         @map("category_id")
+  category      Category       @relation(fields: [categoryId], references: [id])
+  price         Decimal        @db.Decimal(10, 2)
+  originalPrice Decimal?       @map("original_price") @db.Decimal(10, 2)
+  color         String
+  rating        Decimal        @db.Decimal(2, 1)
+  reviews       Int            @default(0)
+  description   String
+  inStock       Boolean        @default(true) @map("in_stock")
+  customizable  Boolean        @default(false)
+  popularity    Int            @default(0)
+  sortOrder     Int            @default(0) @map("sort_order")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  images        ProductImage[]
+  facets        ProductFacet[]
+
+  @@index([categoryId, price, id])
+  @@index([price, id])
+  @@index([createdAt, id])
+  @@index([popularity, id])
+  @@index([sortOrder, id])
+  @@map("products")
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  productId String  @map("product_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  position  Int     @default(0)
+
+  @@unique([productId, position])
+  @@map("product_images")
+}
+
+model ProductFacet {
+  productId String  @map("product_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  kind      String
+  value     String
+
+  @@id([productId, kind, value])
+  @@index([kind, value, productId])
+  @@map("product_facets")
+}

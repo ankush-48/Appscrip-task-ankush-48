@@ -1,16 +1,14 @@
 import { BadRequestException, Controller, Get, Injectable, NotFoundException, OnModuleDestroy, Param, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ProductsQuery } from './products.dto.js';
-import { createPool } from './database.js';
-import { createRepository } from './repository.js';
+import { PrismaCatalog } from './prisma-catalog.js';
+import { SampleCatalog } from './sample-catalog.js';
 @Injectable()
 export class CatalogService implements OnModuleDestroy {
-  private pool=process.env.CATALOG_MODE==='sample' ? null : createPool();
-  private repo=createRepository(this.pool);
+  private repo=process.env.CATALOG_MODE==='sample' ? new SampleCatalog() : new PrismaCatalog();
   async list(q:ProductsQuery) {
     if(q.min!==undefined && q.max!==undefined && q.min>q.max) throw new BadRequestException('min must not exceed max');
-    const sort=({recommended:'featured',newest:'featured',popular:'rating','price-desc':'price-desc','price-asc':'price-asc'} as Record<string,string>)[q.sort];
-    return this.repo.list({page:q.page,limit:q.limit,category:q.category || '',min:q.min ?? 0,max:q.max ?? 100000,q:q.q || '',sort});
+    return this.repo.list({page:q.page,limit:q.limit,category:q.category || '',min:q.min ?? 0,max:q.max ?? 100000,q:q.q || '',sort:q.sort});
   }
   categories(){return this.repo.categories();}
   async product(id:string){
@@ -19,7 +17,7 @@ export class CatalogService implements OnModuleDestroy {
     if(!product) throw new NotFoundException('Product not found');
     return product;
   }
-  async onModuleDestroy(){if(this.pool) await this.pool.end();}
+  async onModuleDestroy(){await this.repo.close();}
 }
 @ApiTags('Catalog')
 @Controller()
