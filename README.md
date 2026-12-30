@@ -115,5 +115,5 @@ OpenAI Codex assisted with implementation, design interpretation, test creation 
 - Public hosting and repository links remain to be created and verified.
 - Wishlist and bag state are local to the browser. Account synchronization, checkout and actual email subscription delivery are outside this preview.
 - Facet values and product descriptions are sample catalog data inferred from the supplied frames.
-- Cross-origin browser access is not configured. The storefront uses the same-origin Next.js proxy.
+- The storefront uses the same-origin Next.js proxy. Set CORS_ORIGIN (comma-separated, default http://localhost:3000) to allow other browser origins to call the API.
 - With more time, add a managed image pipeline, broader accessibility testing and additional catalog interaction tests.

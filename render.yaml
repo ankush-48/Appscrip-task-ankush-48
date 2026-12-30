@@ -14,5 +14,7 @@ services:
         fromDatabase:
           name: metta-muse-db
           property: connectionString
+      - key: CORS_ORIGIN
+        sync: false
       - key: NODE_VERSION
         value: 22
