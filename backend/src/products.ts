@@ -16,7 +16,7 @@ export class CatalogService implements OnModuleDestroy {
   }
   categories(){return this.repo.categories();}
   async product(id:string){
-    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new BadRequestException('Invalid product ID');
+    if(id.length>100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new BadRequestException('Invalid product ID');
     const product=await this.repo.product(id);
     if(!product) throw new NotFoundException('Product not found');
     return product;

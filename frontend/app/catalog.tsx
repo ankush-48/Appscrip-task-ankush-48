@@ -96,7 +96,8 @@ export default function Catalog({result,categories,queryString}:Props) {
           </div>
           <button className="mobile-filter" onClick={()=>setPanel('filters')}>Filter</button>
           <div className="sort">
-            <button className="sort-trigger" aria-expanded={sortOpen} onClick={()=>setSortOpen(!sortOpen)}>
+            <span className="sort-label">Sort by</span>
+            <button className="sort-trigger" aria-label={'Sort by: '+(sortOptions.find(([v])=>v===activeSort)?.[1] || 'Recommended')} aria-expanded={sortOpen} onClick={()=>setSortOpen(!sortOpen)}>
               {sortOptions.find(([v])=>v===activeSort)?.[1] || 'Recommended'} <Icon name="chevron" size={17}/>
             </button>
             {sortOpen && <div className="sort-menu">
