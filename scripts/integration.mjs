@@ -53,8 +53,7 @@ try {
   const env={...process.env,DATABASE_URL:'postgresql://postgres:'+password+'@127.0.0.1:'+pgPort+'/catalog_test',
     CATALOG_MODE:'prisma',PORT:String(apiPort),API_URL:'http://127.0.0.1:'+apiPort,
     SITE_URL:'http://127.0.0.1:'+webPort};
-  const prisma=resolve('node_modules/prisma/build/index.js');
-  await run(process.execPath,[prisma,'migrate','deploy','--schema','backend/prisma/schema.prisma'],{env,timeout:60000});
+  await run(process.execPath,['backend/scripts/migrate.mjs'],{env,timeout:60000});
   for(let i=0;i<2;i++) await run(process.execPath,['backend/prisma/seed.mjs'],{env});
   console.log('Testing catalog API');
   api=spawn(process.execPath,['backend/dist/main.js'],{env,stdio:['ignore','ignore','inherit']});

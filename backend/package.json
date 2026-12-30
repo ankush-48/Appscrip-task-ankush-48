@@ -7,7 +7,7 @@
     "dev": "npm run build && node --watch dist/main.js",
     "start": "node dist/main.js",
     "build": "prisma generate --schema prisma/schema.prisma && tsc -p tsconfig.json",
-    "migrate": "prisma migrate deploy --schema prisma/schema.prisma",
+    "migrate": "node scripts/migrate.mjs",
     "seed": "node prisma/seed.mjs",
     "test": "node --test test/*.test.js"
   },

@@ -1,48 +1,36 @@
-# Form & Field · Product Listing Page
+# Mettā Muse · Product listing
 
-A responsive apparel catalog built for the Appscrip full-stack assignment. The repository includes a plain HTML/CSS design preview, a Next.js server-rendered storefront, a Node.js REST API and PostgreSQL migrations and seed data.
+A responsive product listing for the Appscrip full-stack assignment. The storefront follows the supplied desktop and mobile design frames. The repository includes a Next.js storefront, a NestJS API, Prisma migrations and a static HTML/CSS preview.
 
-## Submission status
+## Submission links
 
-The source and local verification are included. Public GitHub, frontend, API and database deployments have not been created. No live URLs are available yet. See the deployment instructions below.
+| Deliverable | Status |
+| --- | --- |
+| GitHub repository | Local repository prepared. A public URL has not been created. |
+| Live frontend | Not deployed. |
+| Live API and Swagger | Not deployed. |
+
+The assignment requires publicly accessible links. Add the actual URLs here after publishing and verifying the deployments.
 
 ## Stack and architecture
 
-- **Next.js 15 and React 19** render the first catalog response on the server. The browser updates filters, sorting and pagination through the same-origin API route and the History API.
-- **Node.js** serves the catalog over HTTP. Its built-in HTTP server keeps the runtime dependency count small.
-- **PostgreSQL and pg** store and query categories and products. SQL migrations create the schema and indexes. Seed data is repeatable.
-- **PGlite** is a development-only PostgreSQL-compatible runtime used to test migrations and repository queries without a separate database server.
-- Product illustrations are original SVG assets generated from the catalog. No external image service is required.
+- Next.js 15 App Router and React 19 render the catalog on the server and handle interactive filters, sorting, wishlist and navigation.
+- NestJS and TypeScript provide the REST API, DTO validation, consistent error responses and Swagger documentation.
+- Prisma 6 connects to PostgreSQL. Versioned migrations create categories, products, product images and facets. Indexes support category and price filtering, ordering and facet lookups.
+- Native controls, CSS and inline SVG icons keep the interface independent of a UI kit.
+- Product photos are WebP crops from the supplied design exports. The original frames and assignment are included under design/ and docs/.
 
-The flow is browser → Next.js → catalog API → PostgreSQL. Browser interactions use Next.js as a same-origin proxy. The API remains independently accessible.
+The server fetches the API for each catalog URL. Client navigation updates the query string and Next.js retrieves the next server-rendered result. Browser requests to /api use the Next.js proxy. Wishlist and bag contents are stored locally in the browser.
 
-## Project structure
+## Local setup
 
-~~~text
-frontend/
-  app/                 Pages, styles, client interactions and API proxy
-  lib/                 Server-side catalog client
-  public/images/       Original product illustrations
-backend/
-  src/                 HTTP server, validation and catalog repository
-  migrations/          PostgreSQL schema and indexes
-  scripts/             Migration and seed commands
-  test/                Query and PostgreSQL-compatible tests
-  openapi.json         OpenAPI specification
-static/index.html      Plain HTML/CSS design preview
-scripts/               Development, asset generation and smoke tests
-render.yaml            Render database and API blueprint
-~~~
-
-## Run locally
-
-Use Node.js 22 or newer and npm. For the full database workflow, install PostgreSQL and create a database named `form_field`.
+Use Node.js 22 or newer and npm. Install PostgreSQL and create a local database with a UTF-8 encoding.
 
 ~~~sh
 npm ci
 ~~~
 
-Copy `.env.example` to `.env` and set `DATABASE_URL` to your PostgreSQL connection string. Set `API_URL` to the API address. Keep the environment file local. The migration and seed commands below load `.env` through Node when it exists.
+Copy .env.example to .env and set DATABASE_URL to your local PostgreSQL connection string. Keep .env private. API_URL defaults to http://localhost:4000 and SITE_URL defaults to http://localhost:3000.
 
 ~~~sh
 npm run migrate
@@ -50,9 +38,52 @@ npm run seed
 npm run dev
 ~~~
 
-Open http://localhost:3000. The API listens on http://localhost:4000.
+Open http://localhost:3000 for the storefront, http://localhost:4000/products for the API and http://localhost:4000/docs for Swagger. The seed can be run again without duplicating catalog rows.
 
-For a database-free visual preview, run `npm run dev -- --demo`. This explicitly selects the in-memory sample catalog. The normal mode requires PostgreSQL.
+For a database-free visual preview, run npm run dev -- --demo. This uses the bundled sample catalog. Open static/index.html for the static design preview.
+
+## Project structure
+
+~~~text
+frontend/app/        App Router page, loading and error views, interactions, CSS and API proxy
+frontend/lib/        Catalog types and server-side API client
+frontend/public/     Local WebP product images
+backend/src/         NestJS routes, DTOs, error handling and catalog repositories
+backend/prisma/      Prisma schema, migrations and repeatable seed
+backend/test/        Catalog unit tests
+static/              Static HTML/CSS preview
+design/              Supplied design frames
+docs/assignment.pdf  Assignment brief
+scripts/             Development, integration and smoke tests
+render.yaml          API and PostgreSQL deployment blueprint
+~~~
+
+## API
+
+Swagger is at /docs and the OpenAPI document is at /openapi.json.
+
+| Endpoint | Purpose |
+| --- | --- |
+| GET /products | Paginated catalog |
+| GET /products/:id | Product details, with 404 for unknown IDs |
+| GET /categories | Category list |
+| GET /health | Process health |
+
+The product endpoint accepts page, limit, category, min, max, q and sort. The default page is 1 and the default limit is 12, with a maximum of 50. Sort values are recommended, newest, popular, price-desc and price-asc. Optional facet parameters are idealFor, occasion, work, fabric, segment, suitableFor, rawMaterials, pattern and customizable.
+
+~~~sh
+curl "http://localhost:4000/products?category=bags&min=40&max=100&sort=price-asc&page=1&limit=2"
+~~~
+
+Invalid input returns 400. Errors include statusCode, error, message and path.
+
+## Rendering and SEO
+
+The page is server-rendered from the API. Filter and sort selections are reflected in the URL, and pagination uses real links. The page includes a descriptive title and description, canonical URLs, Open Graph image metadata, BreadcrumbList and ItemList/Product JSON-LD. Product images have descriptive filenames and alternative text, with lazy loading below the first row. The App Router provides loading and error views.
+
+## Dependencies
+
+Next.js supplies routing and server rendering. React manages interaction state. NestJS supplies the API module and request lifecycle, while class-validator and class-transformer validate and transform query DTOs. Swagger generates the API reference. Prisma supplies typed database access and migrations. Embedded PostgreSQL and Playwright Core are development dependencies for disposable integration and viewport tests.
 
 ## Verification
 
@@ -62,47 +93,27 @@ npm run build
 npm run smoke
 ~~~
 
-The tests exercise validation, filtering, sorting, pagination and the PostgreSQL-compatible migration and repository. The smoke test starts the production build and checks server-rendered HTML, the proxy, query errors and image delivery using sample data. The smoke test uses ports 3100 and 4100.
+npm test first builds the application, then runs unit tests and an integration suite using a temporary PostgreSQL 17 cluster. It applies migrations, runs the seed twice and checks validation, missing products, filters, search, sorting and pagination. It also checks production HTML and uses Chromium to check horizontal overflow and header layout at 320, 375, 768, 1024 and 1440 pixels. The test also checks the tablet Sort by label.
 
-## API
+The browser tests use an installed Chrome or Chromium. Set BROWSER_PATH to its executable if it is not found automatically. Alternatively, install the Playwright Chromium browser with npx playwright-core install chromium. The temporary PostgreSQL binaries require a supported non-root environment. The smoke command checks production rendering and the sample API path.
 
-The OpenAPI document is available at `/openapi.json`.
+## Hosting
 
-| Endpoint | Description |
-| --- | --- |
-| `GET /products` | Paginated catalog |
-| `GET /products/:id` | Single product or 404 |
-| `GET /categories` | Category list |
-| `GET /health` | Service status |
+The assignment calls for a public GitHub repository named `Appscrip-task-<your-name>`, a public frontend and a public API with PostgreSQL.
 
-Product query parameters include `page` (default 1), `limit` (default 8, maximum 50), `category`, `min`, `max`, `q` and `sort`. Sort values are `featured`, `price-asc`, `price-desc`, `rating` and `name`. Invalid parameters return 400 with details.
-
-~~~sh
-curl "http://localhost:4000/products?category=tops&min=20&max=80&sort=price-asc&page=1&limit=4"
-~~~
-
-## SSR and SEO
-
-The initial page fetches catalog data on the server for each URL. Filter and sort selections are represented in the query string, so a direct visit renders the selected results. The page includes descriptive titles and descriptions, a single H1, semantic sections, Open Graph metadata, query-aware canonical URLs and ItemList/Product JSON-LD with absolute image URLs. Product illustrations have descriptive filenames and alternative text. Below-the-fold images load lazily.
-
-## Dependencies
-
-Next.js supplies routing and SSR. React manages interactive state. pg provides PostgreSQL connections. PGlite is used only by tests. The interface uses native controls, CSS and inline SVG icons without a UI kit.
-
-## Deployment
-
-1. Create a public GitHub repository using the assignment naming convention `Appscrip-task-<your-name>` and push the source, including the lockfile.
-2. In Render, create a Blueprint from `render.yaml` to provision the API and PostgreSQL database. The service runs migrations and seeds on startup. Review the selected plan and its limits before provisioning.
-3. Import the repository into Vercel with the `frontend` root directory. Set `API_URL` to the public Render API URL and `SITE_URL` to the frontend's public URL. Deploy and confirm a direct visit to a filtered URL contains product content in the HTML.
-4. Verify `/health`, `/products` and `/openapi.json` on the API. Submit the public repository, frontend and API documentation links.
+1. Publish the repository and its commit history to GitHub.
+2. Deploy render.yaml as a Render Blueprint. Review the service and database plan before provisioning. The API build compiles NestJS and startup applies migrations and seeds the catalog.
+3. Deploy the frontend workspace on Vercel. Set API_URL to the deployed API origin and SITE_URL to the deployed frontend origin.
+4. Check /health, /products, /docs and a direct filtered frontend URL. Add the verified public links to the submission table.
 
 ## AI usage
 
-OpenAI Codex assisted with implementation, original SVG generation, documentation and test creation. The implementation was checked with a production build, query tests and PostgreSQL-compatible tests. During implementation, the initial featured sort used creation timestamps. Seeded rows can share a timestamp, so the implementation was corrected to use an explicit sort order. Original illustrations were chosen because the linked Figma canvas did not load in the available browser. The exact visual match remains unverified.
+OpenAI Codex assisted with implementation, design interpretation, test creation and documentation. The first temporary PostgreSQL test used the Windows default locale and failed when seeding the macron in Mettā. The test cluster was corrected to initialize with UTF-8, and the migration, repeated seed and integration suite were rerun successfully. Review the code and be prepared to explain the API, data model and rendering flow.
 
-## Known limitations
+## Limitations and improvements
 
-- The linked Figma design could not be inspected successfully, so the visual treatment is an original interpretation.
-- Saved items and the shopping bag are stored in the browser. Checkout and account synchronization are outside the listing scope.
-- Public deployment and a live PostgreSQL service still need to be established. The local database tests use PGlite.
-- For production, consider a managed image pipeline, additional integration coverage and a deployment process that runs migrations separately from application startup.
+- Public hosting and repository links remain to be created and verified.
+- Wishlist and bag state are local to the browser. Account synchronization, checkout and actual email subscription delivery are outside this preview.
+- Facet values and product descriptions are sample catalog data inferred from the supplied frames.
+- Cross-origin browser access is not configured. The storefront uses the same-origin Next.js proxy.
+- With more time, add a managed image pipeline, broader accessibility testing and additional catalog interaction tests.
