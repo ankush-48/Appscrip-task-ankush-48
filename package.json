@@ -6,9 +6,14 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "npm run build -w frontend && npm run build -w backend",
-    "test": "npm run test -w backend",
+    "pretest": "npm run build",
+    "test": "npm run test -w backend && node scripts/integration.mjs",
     "smoke": "node scripts/smoke.mjs",
     "migrate": "npm run migrate -w backend",
     "seed": "npm run seed -w backend"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19",
+    "playwright-core": "1.58.2"
   }
 }
