@@ -133,8 +133,36 @@ try {
     if(width===768) assert.notEqual(layout.label,'none','Sort label must be visible');
     await tab.close();
   }
+  const staticUrl=pathToFileURL(resolve('static/index.html')).href;
+  for(const width of [320,375,768,1024,1440]) {
+    const preview=await browser.newPage({viewport:{width,height:900}});
+    await preview.goto(staticUrl);
+    const inspect=()=>preview.evaluate(()=>{
+      const root=document.documentElement;
+      const photos=[...document.querySelectorAll('.product-photo')].map(card=>{
+        const box=card.getBoundingClientRect(),img=card.querySelector('img');
+        const image=img.getBoundingClientRect();
+        return {ratio:box.width/box.height,width:box.width,height:box.height,
+          imageWidth:image.width,imageHeight:image.height,fit:getComputedStyle(img).objectFit};
+      });
+      return {width:root.clientWidth,scroll:root.scrollWidth,photos};
+    });
+    for(let pass=0;pass<2;pass++) {
+      const layout=await inspect();
+      assert.ok(layout.scroll<=layout.width,'Static horizontal overflow at '+width+': '+layout.scroll);
+      assert.ok(layout.photos.length>0);
+      for(const photo of layout.photos) {
+        assert.ok(Math.abs(photo.ratio-.75)<.01,'Static card ratio at '+width);
+        assert.ok(Math.abs(photo.imageWidth-photo.width)<1 && Math.abs(photo.imageHeight-photo.height)<1,
+          'Static image does not fill card at '+width);
+        assert.equal(photo.fit,'cover');
+      }
+      if(pass===0) await preview.locator('.footer-bottom details').evaluateAll(items=>items.forEach(item=>item.open=true));
+    }
+    await preview.close();
+  }
   const mobile=await browser.newPage({viewport:{width:375,height:900}});
-  await mobile.goto(pathToFileURL(resolve('static/index.html')).href);
+  await mobile.goto(staticUrl);
   assert.equal(await mobile.locator('.static-mobile-filter').isVisible(),true);
   assert.equal(await mobile.locator('.header-actions svg').count(),4);
   assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
@@ -151,13 +179,18 @@ try {
   await tab.getByRole('button',{name:'Apply price'}).click();
   await tab.getByRole('status').waitFor({state:'visible'});
   await tab.waitForFunction(()=>new URLSearchParams(location.search).get('min')==='40');
+  await tab.getByRole('button',{name:'Apply price'}).waitFor({state:'visible'});
+  await tab.locator('.product-results[aria-busy="false"]').waitFor();
+  console.log('Price filter applied');
   await tab.getByRole('button',{name:'Clear all filters'}).click();
   await tab.waitForFunction(()=>location.search==='');
+  console.log('Filters cleared');
   assert.equal(await tab.getByLabel('Minimum price').inputValue(),'');
   assert.equal(await tab.getByLabel('Maximum price').inputValue(),'');
   await tab.getByRole('button',{name:/Sort by:/}).click();
   await tab.getByRole('link',{name:'Price : low to high'}).click();
   await tab.waitForFunction(()=>new URLSearchParams(location.search).get('sort')==='price-asc');
+  console.log('Sort applied');
   await tab.goto(url+'/?limit=2');
   await tab.getByRole('navigation',{name:'Pagination'}).getByRole('link',{name:'2'}).click();
   await tab.waitForFunction(()=>new URLSearchParams(location.search).get('page')==='2');

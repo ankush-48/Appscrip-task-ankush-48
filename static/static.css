@@ -12,6 +12,15 @@
 .static-preview .footer-bottom details{padding:8px 0}
 .static-preview .footer-bottom summary svg{float:right}
 .static-preview .footer-top{grid-template-columns:1.3fr 1fr .6fr}
+.static-preview .product-photo{width:100%;height:auto;aspect-ratio:3/4}
+.static-preview .product-photo img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.static-preview .footer-top,.static-preview .footer-bottom{grid-template-columns:repeat(3,minmax(0,1fr))}
+.static-preview .footer-top{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.6fr)}
+.static-preview .footer :is(section,details,.subscribe){min-width:0}
+.static-preview .footer{overflow-wrap:anywhere}
+.static-preview .subscribe{flex-wrap:wrap}
+.static-preview .subscribe input{flex:1 1 140px;max-width:100%}
+.static-preview .subscribe button{max-width:100%;padding-inline:12px}
 @media(min-width:641px){
   .static-preview .footer-bottom details:not([open]) > :not(summary){display:block}
 }
