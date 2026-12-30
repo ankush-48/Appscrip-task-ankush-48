@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Icon } from './icons';
@@ -21,7 +21,11 @@ export default function Catalog({result,categories,queryString}:Props) {
   const [selected,setSelected]=useState<Product|null>(null),[bag,setBag]=useState<Product[]>([]);
   const [term,setTerm]=useState(''),[info,setInfo]=useState(''),[ready,setReady]=useState(false);
   const [open,setOpen]=useState<Facet|null>(null);
+  const [pending,startTransition]=useTransition();
+  const min=query.get('min') || '',max=query.get('max') || '';
+  const [priceMin,setPriceMin]=useState(min),[priceMax,setPriceMax]=useState(max);
   const dialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{setPriceMin(min);setPriceMax(max);},[min,max]);
   useEffect(()=>{
     try {setSaved(JSON.parse(localStorage.getItem('metta-wishlist') || '[]'));setBag(JSON.parse(localStorage.getItem('metta-bag') || '[]'));} catch {}
     setReady(true);
@@ -34,7 +38,9 @@ export default function Catalog({result,categories,queryString}:Props) {
     for(const [k,v] of Object.entries(patch)) {if(v) p.set(k,v);else p.delete(k);}
     return '/'+(p.size?'?'+p.toString():'');
   }
-  function update(patch:Record<string,string>) {router.push(href(patch),{scroll:false});setSortOpen(false);}
+  function navigate(url:string) {startTransition(()=>router.push(url,{scroll:false}));setSortOpen(false);}
+  function update(patch:Record<string,string>) {navigate(href(patch));}
+  function clearFilters() {setPriceMin('');setPriceMax('');navigate('/');}
   function toggleSaved(p:Product) {setSaved(old=>old.some(x=>x.id===p.id)?old.filter(x=>x.id!==p.id):[...old,p]);}
   function details(p:Product) {setSelected(p);setPanel('detail');}
   function showInfo(t:string) {setInfo(t);setPanel('info');}
@@ -61,10 +67,10 @@ export default function Catalog({result,categories,queryString}:Props) {
       <section className="filter-section"><form onSubmit={e=>{
         e.preventDefault();const f=new FormData(e.currentTarget);update({min:String(f.get('min') || ''),max:String(f.get('max') || '')});
       }}><span className="field-label">Price</span><div className="price-range">
-        <input aria-label="Minimum price" name="min" type="number" min="0" max="100000" placeholder="Min" defaultValue={query.get('min') || ''}/>
-        <input aria-label="Maximum price" name="max" type="number" min="0" max="100000" placeholder="Max" defaultValue={query.get('max') || ''}/>
+        <input aria-label="Minimum price" name="min" type="number" min="0" max="100000" placeholder="Min" value={priceMin} onChange={e=>setPriceMin(e.target.value)}/>
+        <input aria-label="Maximum price" name="max" type="number" min="0" max="100000" placeholder="Max" value={priceMax} onChange={e=>setPriceMax(e.target.value)}/>
       </div><button className="underlined">Apply price</button></form></section>
-      {queryString && <button className="clear-filters underlined" onClick={()=>router.push('/',{scroll:false})}>Clear all filters</button>}
+      {(queryString || priceMin || priceMax) && <button className="clear-filters underlined" onClick={clearFilters}>Clear all filters</button>}
     </div>;
   }
   return <>
@@ -102,13 +108,16 @@ export default function Catalog({result,categories,queryString}:Props) {
             </button>
             {sortOpen && <div className="sort-menu">
               {sortOptions.map(([v,label])=><Link prefetch={false} key={v} href={href({sort:v==='recommended'?'':v})}
+                onNavigate={e=>{e.preventDefault();navigate(href({sort:v==='recommended'?'':v}));}}
                 onClick={()=>setSortOpen(false)}>{activeSort===v?'✓ ':''}{label}</Link>)}
             </div>}
           </div>
         </div>
         <div className={'listing-body'+(!visible?' filters-hidden':'')}>
           {visible && <aside className="sidebar" aria-label="Product filters">{filters()}</aside>}
-          <section className="product-results" aria-label="Products">
+          <section className="product-results" aria-labelledby="product-list-heading" aria-busy={pending}>
+            <h2 id="product-list-heading" className="sr-only">Product list</h2>
+            {pending && <p className="catalog-pending" role="status">Loading products…</p>}
             {!result ? <div className="empty" role="alert">The catalog is unavailable. <button className="underlined" onClick={()=>router.refresh()}>Try again</button></div>
             : !result.items.length ? <div className="empty">No matching products. <Link href="/">Clear filters</Link></div>
             : <div className="product-grid">{result.items.map((p,i)=><article className="product-card" key={p.id}>
@@ -120,13 +129,14 @@ export default function Catalog({result,categories,queryString}:Props) {
                 {i===0 && !queryString && <span className="new-tag">New product</span>}
                 {!p.inStock && <span className="stock-tag">Out of stock</span>}
               </div>
-              <div className="card-title"><button onClick={()=>details(p)}>{p.title}</button>
+              <div className="card-title"><h3><button onClick={()=>details(p)}>{p.title}</button></h3>
                 <button className={'heart-btn'+(saved.some(x=>x.id===p.id)?' active':'')} aria-label={(saved.some(x=>x.id===p.id)?'Remove from wishlist: ':'Save: ')+p.title}
                   aria-pressed={saved.some(x=>x.id===p.id)} onClick={()=>toggleSaved(p)}><Icon name="heart" filled={saved.some(x=>x.id===p.id)}/></button>
               </div><p className="card-price">{money(p.price)}</p>
             </article>)}</div>}
             {result && result.pages>1 && <nav className="pagination" aria-label="Pagination">
-              {Array.from({length:result.pages},(_,i)=>i+1).map(n=><Link prefetch={false} key={n} aria-current={n===result.page?'page':undefined} href={href({page:String(n)})}>{n}</Link>)}
+              {Array.from({length:result.pages},(_,i)=>i+1).map(n=><Link prefetch={false} key={n} aria-current={n===result.page?'page':undefined} href={href({page:String(n)})}
+                onNavigate={e=>{e.preventDefault();navigate(href({page:String(n)}));}}>{n}</Link>)}
             </nav>}
           </section>
         </div>
@@ -137,7 +147,7 @@ export default function Catalog({result,categories,queryString}:Props) {
       onClick={e=>{if(e.target===dialog.current)setPanel(null);}}>
       <div className="panel-content"><div className="panel-heading"><h2>{panel==='detail'?selected?.title:panel==='info'?info:panel || ''}</h2>
         <button className="icon-btn" aria-label="Close" onClick={()=>setPanel(null)}><Icon name="close"/></button></div>
-        {panel==='filters' && <>{filters()}<button className="solid-btn" onClick={()=>setPanel(null)}>Show products</button></>}
+        {panel==='filters' && <>{pending && <p role="status">Loading products…</p>}{filters()}<button className="solid-btn" onClick={()=>setPanel(null)}>Show products</button></>}
         {panel==='search' && <form onSubmit={e=>{e.preventDefault();update({q:term.trim()});setPanel(null);}}>
           <label>Search products<input autoFocus value={term} maxLength={100} onChange={e=>setTerm(e.target.value)} placeholder="Search the collection"/></label>
           <button className="solid-btn">Search</button></form>}

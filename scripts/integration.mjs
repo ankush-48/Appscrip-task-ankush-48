@@ -6,6 +6,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createServer } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import EmbeddedPostgres from 'embedded-postgres';
@@ -102,6 +103,12 @@ try {
   for(const s of ['Discover our products','BreadcrumbList','ItemList','og:image',first.title]) assert.ok(html.includes(s),s);
   const pageHtml=await (await fetch(url+'/?page=2&limit=2')).text();
   assert.match(pageHtml,/<a[^>]+href="[^"]*page=1[^"]*"/);
+  const categoryHtml=await (await fetch(url+'/?category=bags&page=2&limit=2')).text();
+  assert.match(categoryHtml,/<title>Shop Bags – Page 2 \| Mettā Muse<\/title>/);
+  assert.ok(categoryHtml.includes('Explore bags from independent makers at Mettā Muse. Browse page 2.'));
+  assert.ok(categoryHtml.includes('id="product-list-heading"'));
+  assert.match(categoryHtml,/<h3><button[^>]*>/);
+  assert.ok(categoryHtml.includes('rel="canonical" href="'+url+'/?category=bags&amp;page=2&amp;limit=2"'));
   const candidates=[process.env.BROWSER_PATH,
     join(homedir(),'AppData/Local/Google/Chrome/Application/chrome.exe'),
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -126,6 +133,35 @@ try {
     if(width===768) assert.notEqual(layout.label,'none','Sort label must be visible');
     await tab.close();
   }
+  const mobile=await browser.newPage({viewport:{width:375,height:900}});
+  await mobile.goto(pathToFileURL(resolve('static/index.html')).href);
+  assert.equal(await mobile.locator('.static-mobile-filter').isVisible(),true);
+  assert.equal(await mobile.locator('.header-actions svg').count(),4);
+  assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
+  await mobile.locator('.static-mobile-filter > summary').click();
+  assert.equal(await mobile.locator('.static-filter-panel').isVisible(),true);
+  await mobile.close();
+  const tab=await browser.newPage({viewport:{width:1440,height:900}});
+  await tab.goto(url+'/?limit=2',{waitUntil:'networkidle'});
+  await tab.route('**/*',async route=>{
+    if(route.request().headers()['rsc']==='1') await delay(1200);
+    await route.continue();
+  });
+  await tab.getByLabel('Minimum price').fill('40');
+  await tab.getByRole('button',{name:'Apply price'}).click();
+  await tab.getByRole('status').waitFor({state:'visible'});
+  await tab.waitForFunction(()=>new URLSearchParams(location.search).get('min')==='40');
+  await tab.getByRole('button',{name:'Clear all filters'}).click();
+  await tab.waitForFunction(()=>location.search==='');
+  assert.equal(await tab.getByLabel('Minimum price').inputValue(),'');
+  assert.equal(await tab.getByLabel('Maximum price').inputValue(),'');
+  await tab.getByRole('button',{name:/Sort by:/}).click();
+  await tab.getByRole('link',{name:'Price : low to high'}).click();
+  await tab.waitForFunction(()=>new URLSearchParams(location.search).get('sort')==='price-asc');
+  await tab.goto(url+'/?limit=2');
+  await tab.getByRole('navigation',{name:'Pagination'}).getByRole('link',{name:'2'}).click();
+  await tab.waitForFunction(()=>new URLSearchParams(location.search).get('page')==='2');
+  await tab.close();
   console.log('PostgreSQL integration, seed rerun, SSR and five viewport checks passed.');
 } catch(error) {
   console.error(error.stderr ? error.stderr.split('\n').filter(line=>line.includes('Error') || line.includes('ConnectorError')).slice(-3).join('\n').slice(0,1500) : error.message);

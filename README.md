@@ -40,7 +40,7 @@ npm run dev
 
 Open http://localhost:3000 for the storefront, http://localhost:4000/products for the API and http://localhost:4000/docs for Swagger. The seed can be run again without duplicating catalog rows.
 
-For a database-free visual preview, run npm run dev -- --demo. This uses the bundled sample catalog. Open static/index.html for the static design preview.
+For a database-free visual preview, run npm run dev -- --demo. This uses the bundled sample catalog. Open static/index.html for the static design preview. Run node scripts/generate-static.mjs after changing the sample catalog or static markup generator. Static styles live in static/static.css and share the storefront stylesheet.
 
 ## Project structure
 
@@ -51,7 +51,7 @@ frontend/public/     Local WebP product images
 backend/src/         NestJS routes, DTOs, error handling and catalog repositories
 backend/prisma/      Prisma schema, migrations and repeatable seed
 backend/test/        Catalog unit tests
-static/              Static HTML/CSS preview
+static/              Static HTML/CSS preview with inline SVG icons
 design/              Supplied design frames
 docs/assignment.pdf  Assignment brief
 scripts/             Development, integration and smoke tests
@@ -79,7 +79,7 @@ Invalid input returns 400. Errors include statusCode, error, message and path.
 
 ## Rendering and SEO
 
-The page is server-rendered from the API. Filter and sort selections are reflected in the URL, and pagination uses real links. The page includes a descriptive title and description, canonical URLs, Open Graph image metadata, BreadcrumbList and ItemList/Product JSON-LD. Product images have descriptive filenames and alternative text, with lazy loading below the first row. The App Router provides loading and error views.
+The page is server-rendered from the API. Filter and sort selections are reflected in the URL, and pagination uses real links. Category and paginated URLs receive corresponding titles and descriptions. The page includes canonical URLs, Open Graph image metadata, BreadcrumbList and ItemList/Product JSON-LD. The product list uses an H2 and product names use H3 headings. Product images have descriptive filenames and alternative text, with lazy loading below the first row. The App Router provides loading and error views. A status message indicates pending catalog navigation, and clearing filters also resets the price fields.
 
 ## Dependencies
 
@@ -93,7 +93,7 @@ npm run build
 npm run smoke
 ~~~
 
-npm test first builds the application, then runs unit tests and an integration suite using a temporary PostgreSQL 17 cluster. It applies migrations, runs the seed twice and checks validation, missing products, filters, search, sorting and pagination. It also checks production HTML and uses Chromium to check horizontal overflow and header layout at 320, 375, 768, 1024 and 1440 pixels. The test also checks the tablet Sort by label.
+npm test first builds the application, then runs unit tests and an integration suite using a temporary PostgreSQL 17 cluster. It applies migrations, runs the seed twice and checks validation, missing products, filters, search, sorting and pagination. It also checks production HTML, category metadata and headings. Chromium checks horizontal overflow and header layout at 320, 375, 768, 1024 and 1440 pixels, the tablet Sort by label, the static mobile preview and catalog navigation behavior.
 
 The browser tests use an installed Chrome or Chromium. Set BROWSER_PATH to its executable if it is not found automatically. Alternatively, install the Playwright Chromium browser with npx playwright-core install chromium. The temporary PostgreSQL binaries require a supported non-root environment. The smoke command checks production rendering and the sample API path.
 
