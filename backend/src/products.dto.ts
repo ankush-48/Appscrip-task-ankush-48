@@ -10,4 +10,13 @@ export class ProductsQuery {
   @ApiPropertyOptional() @IsOptional() @Type(()=>Number) @IsNumber() @Min(0) @Max(100000) max?:number;
   @ApiPropertyOptional({enum:sorts,default:'recommended'}) @IsOptional() @IsIn(sorts) sort:string='recommended';
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) q?:string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) idealFor?:string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) occasion?:string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) work?:string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) fabric?:string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) segment?:string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) suitableFor?:string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) rawMaterials?:string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) pattern?:string;
+  @ApiPropertyOptional({enum:['true','false']}) @IsOptional() @IsIn(['true','false']) customizable?:string;
 }

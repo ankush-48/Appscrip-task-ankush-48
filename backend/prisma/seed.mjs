@@ -11,7 +11,8 @@ try {
     for(const [sortOrder,p] of products.entries()) {
       const data={title:p.title,categoryId:p.category,price:p.price,originalPrice:p.originalPrice,
         color:p.color,rating:p.rating,reviews:p.reviews,description:p.description,
-        inStock:p.inStock ?? true,customizable:p.customizable ?? false,popularity:p.popularity ?? 100-sortOrder,sortOrder};
+        inStock:p.inStock ?? true,customizable:p.customizable ?? false,popularity:p.popularity ?? 100-sortOrder,sortOrder,
+        createdAt:new Date(Date.UTC(2026,0,1)-sortOrder*86400000)};
       await tx.product.upsert({where:{id:p.id},create:{id:p.id,...data},update:data});
       await tx.productImage.deleteMany({where:{productId:p.id}});
       await tx.productImage.create({data:{productId:p.id,url:p.image,alt:p.title,position:0}});

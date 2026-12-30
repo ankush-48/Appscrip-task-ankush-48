@@ -14,17 +14,17 @@ async function wait(url) {
 try {
   await wait('http://127.0.0.1:4100/health');
   const html = await (await wait('http://127.0.0.1:3100')).text();
-  for(const text of ['The Everyday Edit','Essential Crew Tee','application/ld+json','Shop all products','http://127.0.0.1:3100/images/']) assert.ok(html.includes(text),text);
+  for(const text of ['Discover our products','Recycled Rolltop Backpack','Discover independent makers','http://127.0.0.1:3100/images/']) assert.ok(html.includes(text),text);
   assert.ok(!html.includes('NEXT_HTTP_ERROR_FALLBACK'), 'Unexpected render error');
-  const filtered = await (await fetch('http://127.0.0.1:3100/api/products?category=tops&sort=price-asc&limit=2')).json();
+  const filtered = await (await fetch('http://127.0.0.1:3100/api/products?category=bags&sort=price-asc&limit=2')).json();
   assert.equal(filtered.items.length,2);
-  assert.ok(filtered.items.every(p=>p.category==='tops'));
+  assert.ok(filtered.items.every(p=>p.category==='bags'));
   assert.ok(filtered.items[0].price<=filtered.items[1].price);
   assert.equal((await fetch('http://127.0.0.1:4100/products?page=0')).status,400);
   assert.equal((await fetch('http://127.0.0.1:4100/products/missing')).status,404);
-  assert.equal((await fetch('http://127.0.0.1:3100/images/essential-crew-tee.svg')).status,200);
-  const page = await (await fetch('http://127.0.0.1:3100/?category=tops&page=2&limit=2')).text();
-  assert.ok(page.includes('Cotton Knit Polo'));
-  assert.ok(page.includes('category=tops'), 'Filtered canonical missing');
+  assert.equal((await fetch('http://127.0.0.1:3100/images/recycled-rolltop-backpack.webp')).status,200);
+  const page = await (await fetch('http://127.0.0.1:3100/?category=bags&page=2&limit=2')).text();
+  assert.ok(page.includes('Rolltop Daypack'));
+  assert.ok(page.includes('category=bags'), 'Filtered canonical missing');
   console.log('Production SSR, API proxy, validation and assets passed.');
 } finally { api.kill(); web.kill(); }

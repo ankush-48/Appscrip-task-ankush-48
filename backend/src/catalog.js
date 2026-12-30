@@ -1,34 +1,292 @@
 export const categories = [
-  { id: 'tops', name: 'Tops' },
-  { id: 'outerwear', name: 'Outerwear' },
-  { id: 'bottoms', name: 'Bottoms' },
-  { id: 'accessories', name: 'Accessories' }
+  {
+    "id": "bags",
+    "name": "Bags"
+  },
+  {
+    "id": "accessories",
+    "name": "Accessories"
+  },
+  {
+    "id": "toys",
+    "name": "Toys"
+  }
 ];
-
-/** @type {Array<[string,string,string,number,number|null,string,string,number]>} */
-const rows = [
-  ['essential-crew-tee','Essential Crew Tee','tops',28,38,'Sand','tee',1],
-  ['relaxed-oxford-shirt','Relaxed Oxford Shirt','tops',64,null,'Sky blue','shirt',2],
-  ['cotton-knit-polo','Cotton Knit Polo','tops',58,72,'Olive','polo',3],
-  ['everyday-overshirt','Everyday Overshirt','outerwear',89,null,'Clay','shirt',4],
-  ['straight-leg-denim','Straight Leg Denim','bottoms',78,98,'Indigo','pants',5],
-  ['canvas-tote','Canvas Tote','accessories',32,null,'Natural','bag',6],
-  ['lightweight-utility-jacket','Lightweight Utility Jacket','outerwear',118,145,'Forest','jacket',7],
-  ['soft-rib-beanie','Soft Rib Beanie','accessories',24,null,'Charcoal','hat',8],
-  ['boxy-pocket-tee','Boxy Pocket Tee','tops',34,null,'Cream','tee',9],
-  ['pleated-cotton-trouser','Pleated Cotton Trouser','bottoms',86,null,'Stone','pants',10],
-  ['linen-camp-shirt','Linen Camp Shirt','tops',68,82,'Ivory','shirt',11],
-  ['heritage-work-jacket','Heritage Work Jacket','outerwear',134,null,'Tobacco','jacket',12],
-  ['weekend-chino','Weekend Chino','bottoms',72,null,'Khaki','pants',13],
-  ['everyday-cap','Everyday Cap','accessories',26,32,'Navy','hat',14],
-  ['merino-polo','Merino Polo','tops',82,null,'Wine','polo',15],
-  ['zip-carry-bag','Zip Carry Bag','accessories',56,null,'Black','bag',16]
+/** @type {Array<{id:string,title:string,category:string,price:number,originalPrice:number|null,color:string,image:string,description:string,rating:number,reviews:number,popularity:number,customizable:boolean,inStock:boolean,facets:Record<string,string>}>} */
+export const products = [
+  {
+    "id": "recycled-rolltop-backpack",
+    "title": "Recycled Rolltop Backpack",
+    "category": "bags",
+    "price": 89,
+    "originalPrice": null,
+    "color": "Charcoal",
+    "image": "/images/recycled-rolltop-backpack.webp",
+    "description": "Recycled Rolltop Backpack in charcoal from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 20,
+    "popularity": 100,
+    "customizable": true,
+    "inStock": true,
+    "facets": {
+      "idealFor": "Men",
+      "occasion": "Everyday",
+      "work": "Commute",
+      "fabric": "Recycled textile",
+      "segment": "Accessories",
+      "suitableFor": "Adults",
+      "rawMaterials": "Recycled fabric",
+      "pattern": "Solid"
+    }
+  },
+  {
+    "id": "crochet-dinosaur",
+    "title": "Crochet Dinosaur",
+    "category": "toys",
+    "price": 38,
+    "originalPrice": null,
+    "color": "Yellow",
+    "image": "/images/crochet-dinosaur.webp",
+    "description": "Crochet Dinosaur in yellow from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 21,
+    "popularity": 99,
+    "customizable": false,
+    "inStock": false,
+    "facets": {
+      "idealFor": "Baby & Kids",
+      "occasion": "Gifting",
+      "work": "Play",
+      "fabric": "Cotton",
+      "segment": "Kids",
+      "suitableFor": "Kids",
+      "rawMaterials": "Cotton yarn",
+      "pattern": "Solid"
+    }
+  },
+  {
+    "id": "leather-luggage-tag",
+    "title": "Leather Luggage Tag",
+    "category": "accessories",
+    "price": 24,
+    "originalPrice": null,
+    "color": "Tan",
+    "image": "/images/leather-luggage-tag.webp",
+    "description": "Leather Luggage Tag in tan from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 22,
+    "popularity": 98,
+    "customizable": true,
+    "inStock": true,
+    "facets": {
+      "idealFor": "Women",
+      "occasion": "Travel",
+      "work": "Travel",
+      "fabric": "Leather",
+      "segment": "Accessories",
+      "suitableFor": "Adults",
+      "rawMaterials": "Leather",
+      "pattern": "Solid"
+    }
+  },
+  {
+    "id": "embroidered-canvas-cap",
+    "title": "Embroidered Canvas Cap",
+    "category": "accessories",
+    "price": 32,
+    "originalPrice": null,
+    "color": "Ivory",
+    "image": "/images/embroidered-canvas-cap.webp",
+    "description": "Embroidered Canvas Cap in ivory from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 23,
+    "popularity": 97,
+    "customizable": true,
+    "inStock": true,
+    "facets": {
+      "idealFor": "Women",
+      "occasion": "Everyday",
+      "work": "Outdoor",
+      "fabric": "Canvas",
+      "segment": "Accessories",
+      "suitableFor": "Adults",
+      "rawMaterials": "Cotton",
+      "pattern": "Embroidered"
+    }
+  },
+  {
+    "id": "recycled-backpack-rear",
+    "title": "Recycled Backpack",
+    "category": "bags",
+    "price": 92,
+    "originalPrice": null,
+    "color": "Charcoal",
+    "image": "/images/recycled-backpack-rear.webp",
+    "description": "Recycled Backpack in charcoal from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 24,
+    "popularity": 96,
+    "customizable": false,
+    "inStock": true,
+    "facets": {
+      "idealFor": "Men",
+      "occasion": "Everyday",
+      "work": "Commute",
+      "fabric": "Recycled textile",
+      "segment": "Accessories",
+      "suitableFor": "Adults",
+      "rawMaterials": "Recycled fabric",
+      "pattern": "Solid"
+    }
+  },
+  {
+    "id": "woven-leather-bag",
+    "title": "Woven Leather Shoulder Bag",
+    "category": "bags",
+    "price": 115,
+    "originalPrice": null,
+    "color": "Tan",
+    "image": "/images/woven-leather-bag.webp",
+    "description": "Woven Leather Shoulder Bag in tan from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 25,
+    "popularity": 95,
+    "customizable": true,
+    "inStock": true,
+    "facets": {
+      "idealFor": "Women",
+      "occasion": "Occasion",
+      "work": "Work",
+      "fabric": "Leather",
+      "segment": "Accessories",
+      "suitableFor": "Adults",
+      "rawMaterials": "Leather",
+      "pattern": "Woven"
+    }
+  },
+  {
+    "id": "recycled-zip-pouch",
+    "title": "Recycled Zip Pouch",
+    "category": "accessories",
+    "price": 29,
+    "originalPrice": null,
+    "color": "Slate",
+    "image": "/images/recycled-zip-pouch.webp",
+    "description": "Recycled Zip Pouch in slate from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 26,
+    "popularity": 94,
+    "customizable": false,
+    "inStock": true,
+    "facets": {
+      "idealFor": "Men",
+      "occasion": "Travel",
+      "work": "Travel",
+      "fabric": "Recycled textile",
+      "segment": "Accessories",
+      "suitableFor": "Adults",
+      "rawMaterials": "Recycled fabric",
+      "pattern": "Solid"
+    }
+  },
+  {
+    "id": "rolltop-backpack",
+    "title": "Rolltop Daypack",
+    "category": "bags",
+    "price": 84,
+    "originalPrice": null,
+    "color": "Charcoal",
+    "image": "/images/rolltop-backpack.webp",
+    "description": "Rolltop Daypack in charcoal from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 27,
+    "popularity": 93,
+    "customizable": true,
+    "inStock": true,
+    "facets": {
+      "idealFor": "Women",
+      "occasion": "Everyday",
+      "work": "Commute",
+      "fabric": "Recycled textile",
+      "segment": "Accessories",
+      "suitableFor": "Adults",
+      "rawMaterials": "Recycled fabric",
+      "pattern": "Solid"
+    }
+  },
+  {
+    "id": "striped-cotton-pouch",
+    "title": "Striped Cotton Pouch",
+    "category": "accessories",
+    "price": 22,
+    "originalPrice": null,
+    "color": "Black and white",
+    "image": "/images/striped-cotton-pouch.webp",
+    "description": "Striped Cotton Pouch in black and white from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 28,
+    "popularity": 92,
+    "customizable": true,
+    "inStock": true,
+    "facets": {
+      "idealFor": "Women",
+      "occasion": "Gifting",
+      "work": "Travel",
+      "fabric": "Cotton",
+      "segment": "Accessories",
+      "suitableFor": "Adults",
+      "rawMaterials": "Cotton",
+      "pattern": "Striped"
+    }
+  },
+  {
+    "id": "woven-stripe-pouch",
+    "title": "Woven Stripe Pouch",
+    "category": "accessories",
+    "price": 26,
+    "originalPrice": null,
+    "color": "Multicolour",
+    "image": "/images/woven-stripe-pouch.webp",
+    "description": "Woven Stripe Pouch in multicolour from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 29,
+    "popularity": 91,
+    "customizable": false,
+    "inStock": true,
+    "facets": {
+      "idealFor": "Women",
+      "occasion": "Everyday",
+      "work": "Work",
+      "fabric": "Woven textile",
+      "segment": "Accessories",
+      "suitableFor": "Adults",
+      "rawMaterials": "Cotton",
+      "pattern": "Striped"
+    }
+  },
+  {
+    "id": "tan-woven-crossbody",
+    "title": "Tan Woven Crossbody",
+    "category": "bags",
+    "price": 108,
+    "originalPrice": null,
+    "color": "Tan",
+    "image": "/images/tan-woven-crossbody.webp",
+    "description": "Tan Woven Crossbody in tan from the Mettā Muse collection.",
+    "rating": 4.5,
+    "reviews": 30,
+    "popularity": 90,
+    "customizable": true,
+    "inStock": true,
+    "facets": {
+      "idealFor": "Women",
+      "occasion": "Occasion",
+      "work": "Work",
+      "fabric": "Leather",
+      "segment": "Accessories",
+      "suitableFor": "Adults",
+      "rawMaterials": "Leather",
+      "pattern": "Woven"
+    }
+  }
 ];
-export const products = rows.map(([id,title,category,price,originalPrice,color,shape,n]) => ({
-  id,title,category,price,originalPrice,color,
-  image: '/images/' + id + '.svg',
-  rating: Number((4.2 + (n % 8) / 10).toFixed(1)),
-  reviews: 18 + n * 7,
-  description: title + ' in ' + color.toLowerCase() + '. A versatile everyday piece from the Form & Field collection.',
-  shape
-}));

@@ -8,7 +8,11 @@ export class CatalogService implements OnModuleDestroy {
   private repo=process.env.CATALOG_MODE==='sample' ? new SampleCatalog() : new PrismaCatalog();
   async list(q:ProductsQuery) {
     if(q.min!==undefined && q.max!==undefined && q.min>q.max) throw new BadRequestException('min must not exceed max');
-    return this.repo.list({page:q.page,limit:q.limit,category:q.category || '',min:q.min ?? 0,max:q.max ?? 100000,q:q.q || '',sort:q.sort});
+    const facets={idealFor:q.idealFor || '',occasion:q.occasion || '',work:q.work || '',
+      fabric:q.fabric || '',segment:q.segment || '',suitableFor:q.suitableFor || '',
+      rawMaterials:q.rawMaterials || '',pattern:q.pattern || ''};
+    return this.repo.list({page:q.page,limit:q.limit,category:q.category || '',min:q.min ?? 0,max:q.max ?? 100000,
+      q:q.q || '',sort:q.sort,facets,customizable:q.customizable===undefined?undefined:q.customizable==='true'});
   }
   categories(){return this.repo.categories();}
   async product(id:string){
